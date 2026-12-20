@@ -1,6 +1,6 @@
 # Publish site/ to GitHub Pages at app.passport.vin.
 #
-# A static holding page until the app exists. No build step: the folder is
+# The app's clickable demo, on made-up data. No build step: the folder is
 # uploaded as it is, so what is served is byte for byte what the repo holds.
 name: Deploy app page
 
