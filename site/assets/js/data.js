@@ -1,7 +1,7 @@
 /* Demo data. Every business, person, plate and identifier here is made up; emails use example.com. */
 import { CLAIM_CATALOGUE, CLAIM_GROUPS } from './catalogue.mjs';
 
-export const VERSION = 5;
+export const VERSION = 6;
 export const Q = Object.fromEntries(CLAIM_CATALOGUE.map((q) => [q.id, q]));
 export const GROUPS = CLAIM_GROUPS;
 
@@ -105,6 +105,28 @@ export const OWNER_STAR = {
   lastReading: { km: 57020, at: '2026-02-04' }, lastService: '2026-11-20'
 };
 
+/* ---------- Battery passports, Regulation (EU) 2023/1542 ----------
+   Art 77(1): from 18 Feb 2027 every LMT battery, industrial battery over 2 kWh and EV battery placed on the
+   market or put into service has a battery passport. The three kinds follow the definitions in Art 3. */
+export const BATTERY_DUTY_FROM = '2027-02-18';
+export const BATTERY_KINDS = {
+  ev: { label: 'EV battery', def: 'Designed to give traction to an electric or hybrid vehicle of category M, N or O, or of category L when it weighs over 25 kg.' },
+  lmt: { label: 'LMT battery', def: 'Sealed, 25 kg or less, and designed to give traction to light wheeled vehicles such as e-bikes and e-scooters.' },
+  industrial: { label: 'Industrial battery over 2 kWh', def: 'Designed for industrial uses or repurposed for them, such as stationary storage. A passport is needed over 2 kWh.' }
+};
+/* The maker's battery models. These are the Annex XIII point 1 facts, entered once per model; made up. */
+export const BATTERY_MODELS = [
+  { id: 'ex4', name: 'Strendt EX4 traction battery, 77 kWh', short: 'EX4 battery', kind: 'ev', chemistry: 'NMC (lithium nickel manganese cobalt oxide)', ah: 210, volts: 366, kwh: 77, prefix: 'SAG-EX4B77-27' },
+  { id: 'trail', name: 'Strendt Trail e-bike battery, 0.5 kWh', short: 'Trail battery', kind: 'lmt', chemistry: 'NMC (lithium nickel manganese cobalt oxide)', ah: 14, volts: 36, kwh: 0.5, prefix: 'SAG-TRL05-27' },
+  { id: 'depot', name: 'Strendt Depot storage battery, 40 kWh', short: 'Depot battery', kind: 'industrial', chemistry: 'LFP (lithium iron phosphate)', ah: 78, volts: 512, kwh: 40, prefix: 'SAG-DPT40-27' }
+];
+export const batteryModel = (b) => BATTERY_MODELS.find((m) => m.id === b.model) || BATTERY_MODELS[0];
+/* Annex XIII point 4(c): original, repurposed, re-used, remanufactured or waste. The status only moves forward;
+   a second life is a new passport linked to the original (Art 77(7)), and the passport ends after recycling (Art 77(8)). */
+export const BATTERY_STATUS = { original: ['Original', 0], reused: ['Re-used', 1], repurposed: ['Repurposed', 1], remanufactured: ['Remanufactured', 1], waste: ['Waste', 2] };
+/* Fixed lines for a state of health verdict: a typed number would let repeated verdicts narrow the value down. */
+export const SOH_RUNGS = [90, 80, 70];
+
 /* Verification steps for a trade profile, in order. */
 export const TRADE_STEPS = ['Company register lookup', 'VAT number', 'Email domain', 'Identity of a responsible person', 'Proof they may act for the company', 'Signed terms', 'Staff review'];
 
@@ -173,9 +195,18 @@ export function seed(now, tab, factor) {
         { writerId: 'biz-kestrel', role: 'Workshop', since: '2026-09-02', status: 'active', may: ['Readings', 'Services', 'Inspections'] }
       ] },
     { id: 'a-rover', type: 'motorhome', name: '2017 Coachline Rover 640 motorhome', short: 'Rover 640', identifier: 'WF0XXXTTGXHU55421', meterKm: 64300, profile: 'Motorhome', standard: '1.0', keeperId: 'p-jordan', createdBy: 'p-jordan', createdAt: '2026-08-20', noQuestions: true },
-    { id: 'a-seaward', type: 'boat', name: '2014 Seaward 23 bowrider', short: 'Seaward 23', identifier: 'GB-SWD23104C414', profile: 'Boat and watercraft', standard: '1.0', keeperId: 'p-jordan', createdBy: 'p-jordan', createdAt: '2026-05-10', meterUnit: 'hours', meterHours: 412, noQuestions: true }
+    { id: 'a-seaward', type: 'boat', name: '2014 Seaward 23 bowrider', short: 'Seaward 23', identifier: 'GB-SWD23104C414', profile: 'Boat and watercraft', standard: '1.0', keeperId: 'p-jordan', createdBy: 'p-jordan', createdAt: '2026-05-10', meterUnit: 'hours', meterHours: 412, noQuestions: true },
+    /* Slot 29 (batteryPassportId): the vehicle's passport links to its battery's own passport and never copies its state of health. */
+    { id: 'a-ex4', type: 'car', name: '2027 Strendt EX4', short: 'Strendt EX4', colour: 'Graphite', identifier: 'XV9EX4A27R0004417', meterKm: 1180, profile: 'Car and van', standard: '1.0', keeperId: 'p-jordan', createdBy: 'p-lena', createdAt: '2026-12-01',
+      batteryPassportId: 'bp-ex4',
+      defaultSource: { writer: 'p-jordan', grade: 'declared', source: 'owner', at: '2026-12-01' },
+      sources: {
+        modelYear2019: { writer: 'biz-strendt', grade: 'checked', note: 'against: maker record', source: 'trade', at: '2026-12-01' },
+        fiveSeats: { writer: 'biz-strendt', grade: 'checked', note: 'against: maker record', source: 'trade', at: '2026-12-01' }
+      } }
   ];
   owned[0].items = genericStates(owned[0]);
+  owned[3].items = genericStates(owned[3]);
   ['fourServices', 'servicedRecently', 'noMissedService', 'servicedWithin15000km', 'inspectionValid', 'neverFailedInspection', 'noDangerousDefect'].forEach((id) => { owned[0].items[id] = R; });
   ['neverStolen', 'noAccidents', 'noStructuralRepair', 'neverFlooded', 'atMostOneDamageEvent', 'neverCommercialUse'].forEach((id) => { owned[0].items[id] = P; });
 
@@ -203,7 +234,26 @@ export function seed(now, tab, factor) {
     rec('r-rover-hab', 'a-rover', 'inspection', '2026-11-03', 'biz-kestrel', null, 'inspected', 'trade', { odometerKm: 64300, result: 'habitation check passed' }, 'on-record', { title: 'Habitation check' }),
     rec('r-sea-add', 'a-seaward', 'intake', '2026-05-10', 'p-jordan', 'p-jordan', 'declared', 'owner', { engineHours: 388 }, 'on-record', { title: 'Added by owner' }),
     rec('r-sea-survey', 'a-seaward', 'inspection', '2026-05-22', 'biz-hartley', null, 'checked', 'trade', { result: 'hull survey' }, 'on-record', { title: 'Survey', note: 'against: survey report' }),
-    rec('r-sea-hours', 'a-seaward', 'reading', '2026-10-01', 'p-jordan', 'p-jordan', 'declared', 'owner', { engineHours: 412 }, 'on-record', { title: 'Engine hours' })
+    rec('r-sea-hours', 'a-seaward', 'reading', '2026-10-01', 'p-jordan', 'p-jordan', 'declared', 'owner', { engineHours: 412 }, 'on-record', { title: 'Engine hours' }),
+    rec('r-ex4-new', 'a-ex4', 'intake', '2026-12-01', 'biz-strendt', 'p-lena', 'checked', 'trade', { odometerKm: 12, result: 'Linked to its battery passport' }, 'on-record', { title: 'Passport created by the maker', note: 'against: maker record' }),
+    rec('r-ex4-km', 'a-ex4', 'reading', '2026-12-15', 'p-jordan', 'p-jordan', 'declared', 'owner', { odometerKm: 1180 }, 'on-record', { title: 'Mileage' })
+  ];
+
+  /* Battery passports issued by Strendt ahead of the duty, which starts on 18 Feb 2027. The EX4's identifier ends 0419, as
+     on the website's sample. Its battery management system was reset after a software update (Art 14(3)) and then
+     reported 0 cycles: the reading is refused, because a cycle count never goes down. */
+  const bread = (at, soh, cycles, events, via, state = 'on-record', reason = null) => ({ at, soh, cycles, events, writer: 'biz-strendt', via, state, ...(reason ? { reason } : {}) });
+  const batteries = [
+    { id: 'bp-ex4', model: 'ex4', identifier: 'SAG-EX4B77-27-000419', operator: 'biz-strendt', issuedAt: '2026-12-01', issuedBy: 'p-lena', fittedVin: 'XV9EX4A27R0004417', fittedTo: 'a-ex4', status: 'original', state: 'issued',
+      readings: [
+        bread('2026-12-01', 100, 0, 0, 'At issue'),
+        bread('2026-12-15', 100, 3, 0, 'Battery management system, through the connector'),
+        bread('2026-12-17', 100, 0, 0, 'Battery management system, after a software reset', 'refused', '0 cycles is lower than the last reading on record (3). A cycle count can\'t go down.')
+      ] },
+    { id: 'bp-trail', model: 'trail', identifier: 'SAG-TRL05-27-001286', operator: 'biz-strendt', issuedAt: '2026-12-09', issuedBy: 'p-malik', fittedVin: null, fittedTo: null, status: 'original', state: 'issued',
+      readings: [bread('2026-12-09', 100, 0, 0, 'At issue')] },
+    { id: 'bp-depot', model: 'depot', identifier: 'SAG-DPT40-27-000057', operator: 'biz-strendt', issuedAt: '2026-12-11', issuedBy: 'p-jonas', fittedVin: null, fittedTo: null, status: 'original', state: 'issued',
+      readings: [bread('2026-12-11', 100, 0, 0, 'At issue')] }
   ];
 
   const cert = (claimId, writer, grade, source, at, rung = null, provenAt = '2026-12-14', note = null) => ({ claimId, writer, grade, source, recordedAt: at, rung, state: 'proven', provenAt, ...(note ? { note } : {}) });
@@ -313,7 +363,7 @@ export function seed(now, tab, factor) {
     me: 'p-sam', email: 'sam.okafor@example.com',
     businesses, people, assets: [...stock, ...owned], records, certificates, requests, jobs, log,
     readings: [{ id: 'rc-transit', assetId: 'a-transit', recordId: 'r-transit', at: '2026-12-09T09:10', code: 'M2PE', state: 'waiting' }],
-    handovers: [], batches, apiKeys, machines, cases, corrections, devices,
+    handovers: [], batches, apiKeys, machines, cases, corrections, devices, batteries, verdicts: [],
     notify: { trade: notify(true), owner: notify(true), manufacturer: notify(true), staff: notify(true) },
     recovery: { trade: '2026-12-02', owner: '2026-09-02', manufacturer: '2026-12-02', staff: '2026-11-01' },
     applicant: null, invites: [],

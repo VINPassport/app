@@ -82,7 +82,7 @@ export function stepsD(names, cur, href) {
 }
 export const stepsM = (names, cur) => `<div class="col gap8"><div class="mstep"><span class="lbl">Step ${cur} of ${names.length}</span><progress max="${names.length}" value="${cur}" aria-label="Step ${cur} of ${names.length}">${cur} of ${names.length}</progress></div><h1 class="h2">${esc(names[cur - 1])}</h1></div>`;
 
-export const atype = (t = 'car', dark = false) => `<span class="atype ${dark ? 'dark' : ''}" aria-hidden="true">${ic({ bike: 'bike', motorhome: 'motorhome', boat: 'boat', van: 'van', tractor: 'tractor', building: 'building', camera: 'camera' }[t] || 'car')}</span>`;
+export const atype = (t = 'car', dark = false) => `<span class="atype ${dark ? 'dark' : ''}" aria-hidden="true">${ic({ bike: 'bike', motorhome: 'motorhome', boat: 'boat', van: 'van', tractor: 'tractor', building: 'building', camera: 'camera', battery: 'battery' }[t] || 'car')}</span>`;
 
 export const tick = (state) => {
   const k = state === 'proven' ? ['ok', 'check', 'Proven'] : state === 'pub' ? ['sup', 'clock', 'Being published'] : state === 'old' ? ['old', 'alert', 'Out of date'] : ['np', 'dash', 'Not proven'];

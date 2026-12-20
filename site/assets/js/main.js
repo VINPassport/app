@@ -26,12 +26,13 @@ import * as owner from './screens/owner.js';
 import * as readings from './screens/readings.js';
 import * as team from './screens/team.js';
 import * as maker from './screens/maker.js';
+import * as batteries from './screens/batteries.js';
 import * as staff from './screens/staff.js';
 import * as later from './screens/later.js';
 
 /* Routes match in this order, first match wins. */
 const MODULES = [account, settings, home, stockScreen, intake, ownerAdd, record, people, handover, assetScreen, owner, certificate, share, reader, requests,
-  readings, team, maker, staff, activity, partsSheet, later];
+  readings, team, maker, batteries, staff, activity, partsSheet, later];
 const ROUTES = MODULES.flatMap((m) => m.routes || []);
 
 const ui = { modal: null, lastPath: null, lastPanel: null, lastCount: -1 };

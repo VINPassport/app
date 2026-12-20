@@ -53,6 +53,7 @@ const NAV = {
   maker: () => [
     ['batches', '#/maker/batches', 'list', 'Batches'],
     ['new-batch', '#/maker/batches/new/1', 'upload', 'New batch'],
+    ['batteries', '#/maker/batteries', 'battery', 'Battery passports'],
     ['codes', '#/maker/codes', 'factory', 'Maker codes and limits'],
     ['api', '#/maker/api', 'api', 'Connector and API'],
     ['team', '#/team', 'users', 'Team and log'],

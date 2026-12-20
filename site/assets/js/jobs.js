@@ -82,6 +82,12 @@ function apply(effect, now) {
   } else if (effect.t === 'asset') {
     const a = asset(effect.id);
     if (a) a.passport = 'created';
+  } else if (effect.t === 'battery') {
+    const b = (st.batteries || []).find((x) => x.id === effect.id);
+    if (b) b.state = 'issued';
+  } else if (effect.t === 'verdict') {
+    const v = (st.verdicts || []).find((x) => x.id === effect.id);
+    if (v) { v.state = 'proven'; v.provenAt = now; }
   } else if (effect.t === 'prover') {
     st.prover[effect.device] = 'ready';
   } else if (effect.t === 'admit') {

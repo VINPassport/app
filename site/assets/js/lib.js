@@ -45,6 +45,7 @@ export const P = {
   van: '<path d="M2 16V7h12l4 4h4v5"/><path d="M2 16h20"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>',
   motorhome: '<path d="M2 17V6h15l3 4h2v7"/><path d="M2 17h20"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/><path d="M5 9h4v3H5zM11 9h3"/>',
   tractor: '<circle cx="7" cy="16" r="4"/><circle cx="18" cy="17.5" r="2.5"/><path d="M7 12V5h6l2 6h4v5"/>',
+  battery: '<rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path d="M11.5 9l-2.5 3.5h3.5L10 16"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
   eyeoff: '<path d="M3 3l18 18"/><path d="M10.6 6.1A9.9 9.9 0 0122 12a13 13 0 01-3 3.7M6.6 7.6A13 13 0 002 12c1.8 3.6 5.5 6 10 6a9.6 9.6 0 004-.9"/>',

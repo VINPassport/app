@@ -2,7 +2,7 @@
    Also the trade list of certificates, so the side menu's Certificates has a home. */
 import { esc, ic, nf, dataDate, proseDate, ago, plural } from '../lib.js';
 import { S, asset, person, recordsFor, certsFor, isOwner, mine, writersFor, writerInfo, gradeSummary } from '../store.js';
-import { purposeOf, outOfDate } from '../data.js';
+import { purposeOf, outOfDate, batteryModel } from '../data.js';
 import { isRunning } from '../jobs.js';
 import { desktopShell, phoneShell } from '../shells.js';
 import { chip, grade, writer, jobPill, atype, qr, platePhoto, vinPhoto, odoPhoto, docPhoto, certStatus } from '../parts.js';
@@ -80,6 +80,15 @@ function peopleM(a) {
    <a class="btn s as-start" href="#/assets/${a.id}/people">${ic('users')}Manage people</a>`;
 }
 
+/* Slot 29 (batteryPassportId): the vehicle's passport holds a link to its battery's own passport, never a copy of the
+   state of health. The owner reads that on the battery's page (Art 14(2) of Regulation (EU) 2023/1542). */
+function batteryLink(a) {
+  const b = a.batteryPassportId && (S().batteries || []).find((x) => x.id === a.batteryPassportId);
+  if (!b) return '';
+  return `<a class="card asset-card" href="#/batteries/${b.id}"><span class="row top">${atype('battery')}<span class="grow"><span class="lbl d-block">Battery passport</span><span class="h4 d-block">${esc(batteryModel(b).name)}</span><span class="mono xs muted d-block">${esc(b.identifier)}</span></span>${ic('chev')}</span>
+   <span class="xs muted">This vehicle's passport links to the battery's own passport. Its state of health stays there.</span></a>`;
+}
+
 export function ownerAssetPage(a, q) {
   const TABS = [['timeline', 'Timeline'], ['photos', 'Photos'], ['certificates', 'Certificates'], ['people', 'People']];
   const tab = TABS.some(([id]) => id === q.get('tab')) ? q.get('tab') : 'timeline';
@@ -89,6 +98,7 @@ export function ownerAssetPage(a, q) {
   const pass = a.passport === 'submitted' && a.passportJob ? `<div class="row sp"><span class="small">Passport</span>${jobPill(a.passportJob)}</div>` : '';
   return { title: a.short, html: phoneShell({ tab: 'assets', back: '#/assets', backLabel: 'My assets' }, `
   <div class="col gap8">${atype(a.type)}<h1 class="h1">${esc(a.name)}</h1><div class="mono small muted">${esc(a.identifier)}</div><div class="xs muted">${esc(a.profile)} · created ${proseDate(a.createdAt)} ${created}</div>${pass}</div>
+  ${batteryLink(a)}
   <div class="duo">${a.items ? `<a class="btn p" href="#/certificates/new/2?asset=${a.id}">${ic('cert')}Certificate</a>` : `<a class="btn p" href="#/assets/${a.id}?tab=certificates">${ic('cert')}Certificates</a>`}<a class="btn s" href="#/assets/${a.id}/records/new">${ic('plus')}Record</a></div>
   ${tabs}<div id="panel" role="tabpanel" aria-labelledby="tab-${tab}" class="col gap12">${panel}</div>
   <hr class="hr"><a class="btn g flush as-start" href="#/assets/${a.id}/handover">${ic('hand')}Hand over to a buyer</a>`) };
