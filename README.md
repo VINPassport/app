@@ -15,8 +15,8 @@ any screen.
 | View | Who it plays | What you can try |
 |---|---|---|
 | **Trade** | a dealer, Brightmere Motors | take a vehicle into stock in seven steps, add records, answer a buyer's request with a certificate, confirm an owner's meter reading, manage the team and its log |
-| **Owner** | Jordan Vale, on a phone | add their own vehicle (it starts with two typing mistakes, so the checks show), share a certificate, hand the vehicle over to a buyer, see the battery's passport linked from the car |
-| **Manufacturer** | Strendt Automotive AG | register vehicles in batches, see the maker codes and limits set during verification, and see how battery passports will work: issuing one, the three access levels of the EU Battery Regulation's Annex XIII, and the public page its QR code opens |
+| **Owner** | Jordan Vale, on a phone | add their own vehicle (it starts with two typing mistakes, so the checks show), share a certificate, hand the vehicle over to a buyer |
+| **Manufacturer** | Strendt Automotive AG | register vehicles in batches and approve them, see the maker codes and limits set during verification, create and revoke API keys for the connector |
 | **Staff** | the VINPassport team | the verification queue, the directory of verified businesses (with revoking), corrections and disputes |
 | **Reader** | anyone with a link, no account | open a certificate and see what it proves, never the value behind it |
 

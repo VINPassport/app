@@ -4,12 +4,13 @@ import { S, save, person, view, meId, myBizId, logAction } from '../store.js';
 import { desktopShell } from '../shells.js';
 import { chip } from '../parts.js';
 import { logResult, logTarget } from './home.js';
+import { DECISIONS } from '../decisions.js';
 
 const ROLES = [['Admin', 'Members, billing, API keys'], ['Recorder', 'Adds vehicles and records'], ['Viewer', 'Reads only']];
 const MAKER_ROLES = [['Admin', 'Members, batches, API keys, approvals'], ['Recorder', 'Uploads batches'], ['Viewer', 'Reads only']];
 const PERIODS = [['all', 'All time'], ['today', 'Today'], ['week', 'Last 7 days']];
 const KINDS = { trade: [['all', 'All actions'], ['intake', 'Intakes'], ['reading', 'Readings'], ['record', 'Other records'], ['certificate', 'Certificates'], ['request', 'Buyer requests'], ['people', 'People']],
-  manufacturer: [['all', 'All actions'], ['batch', 'Batches'], ['battery', 'Battery passports'], ['api', 'API keys'], ['people', 'People']] };
+  manufacturer: [['all', 'All actions'], ['batch', 'Batches'], ...(DECISIONS.batteries === 'on' ? [['battery', 'Battery passports']] : []), ['api', 'API keys'], ['people', 'People']] };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const when = (v) => { const d = toDate(v); return `${d.getDate()} ${MON[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -21,7 +22,8 @@ function page() {
   const meIsAdmin = person(meId()).role === 'Admin';
   const roles = kind === 'manufacturer' ? MAKER_ROLES : ROLES;
   const f = st.ui && st.ui.logFilter || {};
-  const fp = f.person || 'all', fper = f.period || 'all', fk = f.kind || 'all';
+  /* A saved "What" that this view no longer offers (a hidden kind) falls back to everything. */
+  const fp = f.person || 'all', fper = f.period || 'all', fk = KINDS[kind].some(([k]) => k === f.kind) ? f.kind : 'all';
   const now = Date.now();
   let log = (st.log || []).filter((e) => { const p = person(e.who); return p && p.businessId === bizId; });
   if (fp !== 'all') log = log.filter((e) => e.who === fp);
@@ -47,7 +49,7 @@ function page() {
    ${meIsAdmin ? '' : '<p class="xs muted">Only an Admin can change roles.</p>'}</section>
   <section class="col gap12" aria-labelledby="log-h"><div class="row sp wrap"><h2 class="h3" id="log-h">Log</h2><span class="small muted">Read only</span></div>
    <div class="row wrap gap12">${sel('lf-person', 'Who', [['all', 'Everyone'], ...members.map((p) => [p.id, p.name])], fp)}${sel('lf-period', 'When', PERIODS, fper)}${sel('lf-kind', 'What', KINDS[kind], fk)}</div>
-   ${rows ? `<table class="tbl"><caption class="sr">Log</caption><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Did</th><th scope="col">${kind === 'manufacturer' ? 'Batch, key or battery' : 'Vehicle'}</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table>`
+   ${rows ? `<table class="tbl"><caption class="sr">Log</caption><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Did</th><th scope="col">${kind === 'manufacturer' ? (DECISIONS.batteries === 'on' ? 'Batch, key or battery' : 'Batch or key') : 'Vehicle'}</th><th scope="col">Result</th></tr></thead><tbody>${rows}</tbody></table>`
     : '<div class="card col gap8 center"><p class="small muted">Nothing matches these filters.</p></div>'}</section></div>`) };
 }
 

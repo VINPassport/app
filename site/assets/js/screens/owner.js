@@ -7,6 +7,7 @@ import { isRunning } from '../jobs.js';
 import { desktopShell, phoneShell } from '../shells.js';
 import { chip, grade, writer, jobPill, atype, qr, platePhoto, vinPhoto, odoPhoto, docPhoto, certStatus } from '../parts.js';
 import { recordPill, KIND } from './stock.js';
+import { DECISIONS } from '../decisions.js';
 
 const SEED = (c) => [...c.code].reduce((n, ch) => n + ch.charCodeAt(0), 0);
 const gradeLine = (a) => gradeSummary(a.id) || 'No records yet';
@@ -83,6 +84,7 @@ function peopleM(a) {
 /* Slot 29 (batteryPassportId): the vehicle's passport holds a link to its battery's own passport, never a copy of the
    state of health. The owner reads that on the battery's page (Art 14(2) of Regulation (EU) 2023/1542). */
 function batteryLink(a) {
+  if (DECISIONS.batteries !== 'on') return '';
   const b = a.batteryPassportId && (S().batteries || []).find((x) => x.id === a.batteryPassportId);
   if (!b) return '';
   return `<a class="card asset-card" href="#/batteries/${b.id}"><span class="row top">${atype('battery')}<span class="grow"><span class="lbl d-block">Battery passport</span><span class="h4 d-block">${esc(batteryModel(b).name)}</span><span class="mono xs muted d-block">${esc(b.identifier)}</span></span>${ic('chev')}</span>

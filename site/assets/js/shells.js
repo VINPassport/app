@@ -4,6 +4,7 @@ import { S, person, biz, view } from './store.js';
 import { runningJobs } from './jobs.js';
 import { runningBatches } from './batches.js';
 import { hrefWith } from './route.js';
+import { DECISIONS } from './decisions.js';
 
 const LOGO = '/assets/brand/vinpassport-logo-horizontal-primary.svg';
 const ICON = '/assets/brand/vinpassport-icon-primary.svg';
@@ -53,7 +54,7 @@ const NAV = {
   maker: () => [
     ['batches', '#/maker/batches', 'list', 'Batches'],
     ['new-batch', '#/maker/batches/new/1', 'upload', 'New batch'],
-    ['batteries', '#/maker/batteries', 'battery', 'Battery passports'],
+    ...(DECISIONS.batteries === 'on' ? [['batteries', '#/maker/batteries', 'battery', 'Battery passports']] : []),
     ['codes', '#/maker/codes', 'factory', 'Maker codes and limits'],
     ['api', '#/maker/api', 'api', 'Connector and API'],
     ['team', '#/team', 'users', 'Team and log'],
